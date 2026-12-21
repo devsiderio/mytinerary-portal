@@ -1,11 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { Link as Anchor } from "react-router-dom";
-import Display from "./Display";
-import Label from "./Label";
-import ProfileIcon from "./ProfileIcon";
+import { Link, NavLink } from "react-router-dom";
 import user_actions from "../store/actions/users";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import type { NavOption } from "../types/ui";
 const { signout } = user_actions;
 
 export default function NavBar() {
@@ -26,6 +22,8 @@ export default function NavBar() {
         event.target instanceof Node &&
         !menuButton.current.contains(event.target)
       ) {
+        const menu = document.getElementById("mobile-menu");
+        if (menu && menu.contains(event.target)) return;
         setShow(false);
       }
     };
@@ -49,29 +47,54 @@ export default function NavBar() {
     setShow(false);
   };
 
-  const options: NavOption[] = [
-    { to: "/", title: "Home" },
-    { to: "/cities", title: "Cities" },
-    isAuthenticated
-      ? {
-          title: "Sign out",
-          icon: <ProfileIcon />,
-          backgroundColor: "#b91c1c",
-          color: "white",
-          onClick: handleSignOut,
-        }
-      : {
-          to: "/signin",
-          title: "Sign In",
-          icon: <ProfileIcon />,
-          backgroundColor: "#4338ca",
-          color: "white",
-        },
-  ];
+  const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors ${
+      isActive
+        ? "bg-accent-soft text-accent-dark"
+        : "text-ink hover:bg-paper"
+    }`;
+
+  const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex min-h-11 items-center rounded-md px-3 text-base font-semibold ${
+      isActive
+        ? "bg-accent-soft text-accent-dark"
+        : "text-ink hover:bg-paper"
+    }`;
 
   return (
-    <header className="bg-navbar relative">
-      <div className="flex mx-auto flex-row justify-between max-w-7xl items-center py-4 px-4 md:px-8 lg:px-16 xl:px-32">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
+      <div className="page-container flex h-16 items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="font-display text-2xl font-semibold tracking-tight text-ink hover:text-accent"
+        >
+          MyTinerary
+        </Link>
+
+        <div className="hidden items-center gap-2 md:flex">
+          <nav aria-label="Main" className="flex items-center gap-1">
+            <NavLink to="/" end className={desktopLinkClass}>
+              Home
+            </NavLink>
+            <NavLink to="/cities" className={desktopLinkClass}>
+              Cities
+            </NavLink>
+          </nav>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="btn btn-secondary"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link to="/signin" className="btn btn-primary">
+              Sign in
+            </Link>
+          )}
+        </div>
+
         <button
           type="button"
           ref={menuButton}
@@ -79,35 +102,76 @@ export default function NavBar() {
           aria-label={show ? "Close menu" : "Open menu"}
           aria-expanded={show}
           aria-controls="mobile-menu"
-          className="flex md:hidden w-[50px] h-[50px] bg-black/30 p-[5px] rounded-xl cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-strong bg-surface text-ink hover:border-ink hover:bg-paper md:hidden"
         >
           <svg
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
-            strokeWidth={1.5}
+            strokeWidth={1.75}
             stroke="currentColor"
-            className="w-full h-full text-black"
+            className="h-6 w-6"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-            />
+            {show ? (
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            ) : (
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+              />
+            )}
           </svg>
         </button>
-        {show && <Display id="mobile-menu" options={options} />}
-        <div className="w-full justify-center flex md:justify-between items-center">
-          <Anchor
-            to="/"
-            className="text-white text-3xl font-bold mb-4 mt-4 md:mt-0 md:text-4xl md:mb-0 bg-indigo-800/80 rounded-lg px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900"
-          >
-            MyTinerary
-          </Anchor>
-          <Label options={options} />
-        </div>
       </div>
+
+      {show && (
+        <nav
+          id="mobile-menu"
+          aria-label="Mobile"
+          className="border-t border-line bg-surface md:hidden"
+        >
+          <div className="page-container flex flex-col gap-1 py-3">
+            <NavLink
+              to="/"
+              end
+              className={mobileLinkClass}
+              onClick={() => setShow(false)}
+            >
+              Home
+            </NavLink>
+            <NavLink
+              to="/cities"
+              className={mobileLinkClass}
+              onClick={() => setShow(false)}
+            >
+              Cities
+            </NavLink>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="btn btn-secondary mt-2 w-full"
+              >
+                Sign out
+              </button>
+            ) : (
+              <Link
+                to="/signin"
+                className="btn btn-primary mt-2 w-full"
+                onClick={() => setShow(false)}
+              >
+                Sign in
+              </Link>
+            )}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

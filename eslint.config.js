@@ -33,7 +33,7 @@ export default tseslint.config(
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
-    files: ["eslint.config.js", "vite.config.ts"],
+    files: ["eslint.config.js", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"],
     languageOptions: { globals: globals.node },
   }
 );

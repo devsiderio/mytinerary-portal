@@ -5,8 +5,9 @@ import type { Activity, ApiResponse } from "../../types/api";
 
 const read_activities = createAsyncThunk<
   { activities: Activity[] },
-  { itinerary_id: string }
->("read_activities", async (obj) => {
+  { itinerary_id: string },
+  { rejectValue: string }
+>("read_activities", async (obj, { rejectWithValue }) => {
   try {
     const data = await axios.get<ApiResponse<Activity[]>>(
       apiUrl + "activities?itinerary_id=" + encodeURIComponent(obj.itinerary_id)
@@ -15,9 +16,9 @@ const read_activities = createAsyncThunk<
       activities: data.data.response ?? [],
     };
   } catch {
-    return {
-      activities: [],
-    };
+    return rejectWithValue(
+      "We couldn't load activities. Please try again."
+    );
   }
 });
 

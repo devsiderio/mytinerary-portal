@@ -11,32 +11,35 @@ Aplicación web para descubrir ciudades e itinerarios de viaje compartidos por p
 - TypeScript 6.0.3 estricto + React 19 + Vite 8
 - React Router 7 con rutas lazy (cada página se descarga cuando se visita)
 - Redux Toolkit 2 + React Redux 9 con store y hooks tipados (`RootState`, `AppDispatch`)
-- Tailwind CSS 4 mediante `@tailwindcss/vite`
+- Tailwind CSS 4 mediante `@tailwindcss/vite` con tokens semánticos en `@theme`
+- Fraunces variable (serif editorial, [SIL OFL 1.1](https://openfontlicense.org/)) autoalojada con `@fontsource-variable/fraunces`; sin pedidos a Google Fonts
 - Axios 1
 - ESLint 10 + `typescript-eslint` con configuración plana
 - Vitest 5 + Testing Library + jsdom para pruebas de componentes
+- Playwright + `@axe-core/playwright` (Apache-2.0 / MPL-2.0) para pruebas end-to-end y accesibilidad en navegador real
 
-Todas las dependencias son de software libre con licencias permisivas (MIT y similares).
+Todas las dependencias son de software libre con licencias permisivas o de copyleft débil compatible (MIT, OFL, Apache-2.0, MPL-2.0).
 
 ## Funcionalidades
 
-- Inicio con carrusel de ciudades populares y acceso a la lista de ciudades.
+- Inicio con carrusel de ciudades populares, pasos de uso y acceso a la lista de ciudades.
 - Búsqueda de ciudades con debounce de 300 ms.
 - Detalle de ciudad con itinerarios desplegables y actividades por itinerario.
-- Registro e inicio de sesión con JWT; la sesión se restaura al recargar.
+- Registro con lista local de 249 países (generada desde ISO 3166-1 con `Intl.DisplayNames`, sin llamadas a servicios externos) e inicio de sesión con JWT; la sesión se restaura al recargar.
+- Estados explícitos de carga, vacío, error y botón "Try again" para el carrusel, la búsqueda, el detalle de ciudad, los itinerarios y las actividades.
 - Mensajes de error y confirmación integrados en el formulario, sin modales externos.
 
 ## Accesibilidad y rendimiento
 
-Objetivo: WCAG 2.2 AA.
+Objetivo: WCAG 2.2 AA (verificado con axe-core en Vitest y Playwright).
 
-- Enlace "Skip to main content", landmarks (`header`, `nav`, `main`, `footer`) y jerarquía de títulos.
-- Formularios con etiquetas asociadas, tipos correctos (`email`, `password`, `url`), `autocomplete` y envío con Enter.
-- Botones reales para carrusel, menú móvil y paneles desplegables, con `aria-expanded`, `aria-controls` y cierre con Escape.
-- Foco visible en enlaces y botones; se respeta `prefers-reduced-motion` en el botón "Back to Top".
-- Contraste reforzado con fondos semitransparentes oscuros o claros según el caso.
-- Escaneo con axe-core (WCAG 2.0/2.1/2.2 A y AA) en las 10 vistas principales: **0 violaciones**.
-- Bundle de producción: JS principal 404,69 kB (131,69 kB gzip) + chunks por ruta de 0,65 a 7,96 kB; CSS 37,57 kB (8,74 kB gzip). Build en ~0,22 s.
+- Estética editorial de viaje: papel cálido, tinta oscura, acento terracota y teal, tipografía serif Fraunces para títulos y sans del sistema para texto.
+- Enlace "Skip to main content", landmarks (`header`, `nav`, `main`, `footer`), un solo `h1` por página y jerarquía de títulos.
+- Formularios con etiquetas visibles asociadas, tipos correctos (`email`, `password`, `url`), `autocomplete`, ayudas con `aria-describedby` y envío con Enter.
+- Botones reales para carrusel, menú móvil y paneles desplegables, con `aria-expanded`, `aria-controls`, cierre con Escape y retorno de foco; áreas táctiles de al menos 44 × 44 px.
+- Foco visible global (`:focus-visible`), `aria-live` en cambios de resultados y respeto de `prefers-reduced-motion` en scroll, carrusel y transiciones.
+- Escaneo con axe-core (WCAG 2.0/2.1/2.2 A y AA) automatizado en 7 vistas/flujos × escritorio y móvil: **0 violaciones**.
+- Bundle de producción: JS principal 405,7 kB (130,1 kB gzip) + chunks por ruta de 0,8 a 9,2 kB; CSS 26,3 kB (6,1 kB gzip, −30 % respecto de la versión anterior); fuente Fraunces latin 36,4 kB woff2. Build en ~0,2 s.
 
 ## Puesta en marcha
 
@@ -66,35 +69,43 @@ npm run dev
 | `npm run build` | Typecheck + build de producción en `dist/` |
 | `npm run preview` | Sirve el build de producción |
 | `npm run lint` | ESLint con 0 avisos permitidos |
-| `npm test` | Pruebas con Vitest |
+| `npm test` | Pruebas unitarias y de componentes con Vitest |
+| `npm run test:e2e` | Build con la API apuntada a `localhost:4173` y pruebas Playwright (escritorio y móvil) con axe |
+
+Las pruebas E2E mockean la API con `page.route("**/api/**")`, así que no necesitan backend ni red. La primera vez en una máquina hay que instalar el navegador:
+
+```bash
+npx playwright install chromium
+```
 
 ## Pruebas
 
 ```bash
 npm test
+npm run test:e2e
 ```
 
-Son 27 pruebas en 7 archivos:
-
-- `src/lib/format.test.ts`: formateo de duración y precio.
-- `src/store/reducers/*.test.ts`: transiciones de los reducers de ciudades y usuarios.
-- `src/components/Carousel.test.tsx`, `NavBar.test.tsx`: navegación del carrusel y menú móvil accesible (Testing Library + jsdom).
-- `src/pages/SignIn.test.tsx`, `SignUp.test.tsx`: validación de campos, envío, mensajes de error, navegación con mensaje de éxito y fallback de países con `axios` mockeado.
+- Vitest: 32 pruebas en 8 archivos (formateo, reducers de ciudades e itinerarios con estados de error, carrusel, NavBar, SignIn y SignUp con lista local de países).
+- Playwright: 7 flujos × 2 proyectos (escritorio 1280 px y móvil Pixel 7): inicio y navegación, búsqueda con vacío y limpieza, detalle con itinerarios y actividades, inicio de sesión con error del servidor, registro, 404 y skip link + menú móvil con teclado. Cada vista principal corre axe-core con las etiquetas WCAG 2.0/2.1/2.2 A y AA.
 
 ## Estructura
 
 ```
 index.html                    HTML base (meta description, manifest, tema)
 vercel.json                   rewrite de SPA para rutas directas
+playwright.config.ts          proyectos escritorio/móvil y servidor preview
+vitest.config.ts              pruebas unitarias con jsdom
 tsconfig.json                 TypeScript estricto (noEmit)
+e2e/app.spec.ts               flujos E2E con API mockeada y axe-core
 src/
   main.tsx, App.tsx           arranque de React, Redux y restauración de sesión
   router.tsx                  rutas lazy con React Router
   layouts/MainLayout.tsx      skip link, header, main con Suspense y footer
   pages/                      Home, Cities, CityDetail, SignIn, SignUp, NotFound (+ tests)
   components/                 NavBar, Carousel, Cards, Activity, Footer, etc. (+ tests)
+  data/countries.ts           249 países en inglés generados desde ISO 3166-1
   store/                      store, hooks tipados, actions y reducers
-  types/api.ts, ui.ts         tipos de la API y de opciones de navegación
+  types/api.ts                tipos de la API
   lib/format.ts               helpers de formato de duración y precio
   test-utils.tsx              render con Redux + Router y store de prueba
 ```

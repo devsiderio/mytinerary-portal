@@ -12,6 +12,8 @@ export default function Activity({ itinerary_id }: ActivityProps) {
   const dispatch = useAppDispatch();
   const [localActivities, setLocalActivities] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -22,46 +24,74 @@ export default function Activity({ itinerary_id }: ActivityProps) {
         setLocalActivities(payload.activities);
         setLoading(false);
       })
-      .catch(() => {
-        if (active) setLoading(false);
+      .catch((reason: unknown) => {
+        if (!active) return;
+        setError(
+          typeof reason === "string"
+            ? reason
+            : "We couldn't load activities. Please try again."
+        );
+        setLocalActivities([]);
+        setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [itinerary_id, dispatch]);
+  }, [itinerary_id, dispatch, reloadKey]);
 
   if (loading) {
     return (
-      <p role="status" className="py-3 text-center font-semibold">
+      <p role="status" className="text-sm font-medium text-ink-muted">
         Loading activities…
       </p>
     );
   }
 
+  if (error) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3">
+        <p className="text-sm font-semibold text-ink">{error}</p>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => {
+            setLoading(true);
+            setError(null);
+            setReloadKey((value) => value + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   if (localActivities.length === 0) {
     return (
-      <p className="py-3 text-center font-semibold bg-white/80 rounded-md">
-        No activities listed yet.
+      <p className="text-sm text-ink-muted">
+        No activities listed for this itinerary yet.
       </p>
     );
   }
 
   return (
-    <div className="mb-4 flex flex-col md:flex-row flex-wrap justify-center items-center bg-white/70 rounded-md p-2">
+    <ul className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
       {localActivities.map((each) => (
-        <div
+        <li
           key={each._id}
-          className="w-full md:w-1/2 lg:w-1/3 xl:w-1/4 flex flex-col rounded-xl p-2 m-2 border border-gray-300 shadow-md bg-white"
+          className="overflow-hidden rounded-md border border-line bg-surface"
         >
           <img
-            className="w-full h-[130px] object-cover rounded-t-xl"
+            className="aspect-[16/10] w-full object-cover"
             src={each.photo}
             alt={each.name}
             loading="lazy"
           />
-          <p className="text-lg font-bold mt-2 text-center">{each.name}</p>
-        </div>
+          <p className="px-4 py-3 text-sm font-semibold text-ink">
+            {each.name}
+          </p>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

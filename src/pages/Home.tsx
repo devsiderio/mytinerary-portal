@@ -1,14 +1,32 @@
-import { Link as Anchor } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import Carousel from "../components/Carousel";
 import city_actions from "../store/actions/cities";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 const { read_carousel } = city_actions;
 
+const steps = [
+  {
+    title: "Discover cities",
+    text: "Browse destinations with a short guide from someone who knows the city.",
+  },
+  {
+    title: "Compare itineraries",
+    text: "See how long each plan takes and what it costs before opening the details.",
+  },
+  {
+    title: "Open the activities",
+    text: "Expand any itinerary to check the individual activities it includes.",
+  },
+];
+
 export default function Home() {
   const carousel = useAppSelector((store) => store.cities.carousel);
   const carouselLoaded = useAppSelector(
     (store) => store.cities.carouselLoaded
+  );
+  const carouselError = useAppSelector(
+    (store) => store.cities.carouselError
   );
   const dispatch = useAppDispatch();
 
@@ -19,66 +37,119 @@ export default function Home() {
   }, [dispatch, carouselLoaded]);
 
   return (
-    <div className="bg-home flex-grow">
-      <div className="flex-grow items-center justify-center max-w-7xl px-4 m-auto my-16">
-        <div className="md:min-h-[300px] px-4 my-16">
-          <h1 className="text-5xl md:text-6xl font-bold flex text-indigo-800 mb-10 justify-center m-auto">
-            MyTinerary
+    <div className="flex flex-1 flex-col">
+      <section className="border-b border-line bg-surface">
+        <div className="page-container py-14 sm:py-20">
+          <p className="eyebrow">Travel guides by people who live there</p>
+          <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
+            Find your next trip, city by city.
           </h1>
-          <p className="w-9/12 md:w-full text-indigo-900 justify-center text-center m-auto text-lg md:text-2xl font-semibold flex mb-10">
-            Find your perfect trip, designed by insiders who know and love their
-            cities!
+          <p className="text-measure mt-5 text-lg leading-relaxed text-ink-muted">
+            MyTinerary collects real itineraries from insiders who know and love
+            their cities, so you can plan a trip that feels personal, not
+            generic.
           </p>
-          <p
-            aria-hidden="true"
-            className="w-full text-zinc-900 justify-center m-auto text-lg md:text-4xl font-semibold flex mb-8 md:mb-16"
-          >
-            🤩🏞️🤩
-          </p>
-        </div>
-        <div className="self-stretch items-center flex-col my-16">
-          <div className="flex-col md:flex-col mb-16">
-            <h2 className="self-stretch text-indigo-800 text-2xl md:text-3xl font-bold flex justify-center">
-              Popular MyTineraries!
-            </h2>
-            <div className="flex justify-center items-center">
-              {!carouselLoaded ? (
-                <p
-                  role="status"
-                  className="text-2xl font-semibold text-indigo-800"
-                >
-                  Loading carousel…
-                </p>
-              ) : carousel.length === 0 ? (
-                <p className="text-2xl font-semibold text-indigo-800">
-                  No cities to show right now.
-                </p>
-              ) : (
-                <Carousel data={carousel} />
-              )}
-            </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/cities" className="btn btn-primary">
+              Explore cities
+            </Link>
+            <a href="#popular" className="btn btn-secondary">
+              See popular guides
+            </a>
           </div>
-          <div className="w-full flex-col justify-center gap-10 inline-flex mt-16">
-            <h2 className="self-stretch text-indigo-800 justify-center text-center text-3xl md:text-4xl font-bold flex">
-              Find the perfect destination
-            </h2>
+        </div>
+      </section>
 
-            <p className="w-full justify-center text-indigo-900 text-center text-lg md:text-2xl font-semibold flex">
-              Our app will help you find the perfect path for your next trip.
-              With an easy-to-use interface and a host of itinerary options,
-              planning your next trip has never been easier.
-            </p>
-            <Anchor
-              to="/cities"
-              className="w-[200px] md:w-[346px] px-5 py-4 bg-indigo-700 hover:bg-indigo-800 rounded-lg justify-center m-auto gap-4 inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-900"
+      <section
+        id="popular"
+        className="page-container py-14 sm:py-16"
+        aria-labelledby="popular-title"
+      >
+        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Community picks</p>
+            <h2
+              id="popular-title"
+              className="mt-1 text-3xl font-semibold text-ink sm:text-4xl"
             >
-              <span className="text-white text-xl font-semibold">
-                View More
-              </span>
-            </Anchor>
+              Popular destinations
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-relaxed text-ink-muted">
+            Browse the cities travelers are planning around right now.
+          </p>
+        </div>
+
+        {!carouselLoaded ? (
+          <p
+            role="status"
+            className="rounded-lg border border-line bg-surface p-6 text-base font-medium text-ink-muted"
+          >
+            Loading destinations…
+          </p>
+        ) : carouselError ? (
+          <div role="alert" className="card max-w-xl p-6">
+            <h3 className="text-xl font-semibold text-ink">
+              We couldn&apos;t load destinations
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              {carouselError}
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary mt-5"
+              onClick={() => void dispatch(read_carousel())}
+            >
+              Try again
+            </button>
+          </div>
+        ) : carousel.length === 0 ? (
+          <div className="card max-w-xl p-6">
+            <p className="text-base leading-relaxed text-ink-muted">
+              No destinations to show right now.{" "}
+              <Link
+                to="/cities"
+                className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark"
+              >
+                Browse all cities
+              </Link>
+              .
+            </p>
+          </div>
+        ) : (
+          <Carousel data={carousel} />
+        )}
+      </section>
+
+      <section
+        className="border-t border-line bg-surface"
+        aria-labelledby="how-title"
+      >
+        <div className="page-container py-14 sm:py-16">
+          <p className="eyebrow">How it works</p>
+          <h2
+            id="how-title"
+            className="mt-1 text-3xl font-semibold text-ink sm:text-4xl"
+          >
+            Plan with local knowledge
+          </h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {steps.map((step, index) => (
+              <div key={step.title} className="border-t-2 border-accent pt-4">
+                <p className="text-xs font-semibold text-ink-muted">
+                  Step {index + 1}
+                </p>
+                <h3 className="mt-1 text-xl font-semibold text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {step.text}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

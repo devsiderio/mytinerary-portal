@@ -65,75 +65,90 @@ export default function SignIn() {
   }
 
   return (
-    <div className="flex flex-grow justify-center items-center bg-signin">
-      <form
-        onSubmit={handleSignIn}
-        className="w-full text-center max-w-md p-6 my-16 bg-slate-900/75 backdrop-blur-sm rounded-lg shadow-md"
-      >
-        <h1 className="text-4xl text-white font-extrabold text-center mb-4">
-          Sign In!
-        </h1>
-        {message && (
-          <p
-            role="status"
-            className="mb-4 rounded bg-green-100 p-3 text-left font-semibold text-green-900"
-          >
-            {message}
+    <div className="flex flex-1 items-center justify-center px-4 py-12 sm:py-16">
+      <div className="w-full max-w-md">
+        <div className="mb-6 text-center">
+          <p className="eyebrow">Welcome back</p>
+          <h1 className="mt-1 text-3xl font-semibold text-ink sm:text-4xl">
+            Sign in
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+            Pick up your trip planning where you left it.
           </p>
-        )}
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded bg-red-100 p-3 text-left font-semibold text-red-900"
+        </div>
+
+        <form onSubmit={handleSignIn} noValidate className="card p-6 sm:p-8">
+          {message && (
+            <p
+              role="status"
+              className="mb-5 rounded-md border border-success/20 bg-success-soft p-3 text-sm font-medium text-success"
+            >
+              {message}
+            </p>
+          )}
+          {error && (
+            <p
+              role="alert"
+              className="mb-5 rounded-md border border-danger/20 bg-danger-soft p-3 text-sm font-medium text-danger"
+            >
+              {error}
+            </p>
+          )}
+
+          <div className="mb-5">
+            <label htmlFor="mail_signin" className="field-label">
+              Mail
+            </label>
+            <input
+              ref={mail_signin}
+              type="email"
+              autoComplete="email"
+              className="field-input"
+              name="mail_signin"
+              id="mail_signin"
+              defaultValue=""
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div className="mb-6">
+            <label htmlFor="password_signin" className="field-label">
+              Password
+            </label>
+            <input
+              ref={password_signin}
+              type="password"
+              autoComplete="current-password"
+              className="field-input"
+              name="password_signin"
+              id="password_signin"
+              defaultValue=""
+              placeholder="Your password"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="btn btn-primary w-full"
           >
-            {error}
+            {submitting ? "Signing in…" : "Sign in"}
+          </button>
+
+          <p className="mt-6 text-center text-sm text-ink-muted">
+            Don&apos;t have an account?{" "}
+            <Anchor
+              className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark"
+              to="/signup"
+            >
+              Create one
+            </Anchor>
           </p>
-        )}
-        <label htmlFor="mail_signin" className="sr-only">
-          Mail
-        </label>
-        <input
-          ref={mail_signin}
-          type="email"
-          autoComplete="email"
-          className="mb-4 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
-          name="mail_signin"
-          id="mail_signin"
-          defaultValue=""
-          placeholder="Mail"
-          required
-        />
-        <label htmlFor="password_signin" className="sr-only">
-          Password
-        </label>
-        <input
-          ref={password_signin}
-          type="password"
-          autoComplete="current-password"
-          className="mb-4 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
-          name="password_signin"
-          id="password_signin"
-          defaultValue=""
-          placeholder="Password"
-          required
-        />
-        <button
-          type="submit"
-          disabled={submitting}
-          className="mb-4 px-4 py-2 w-full bg-blue-700 text-white font-bold rounded hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70"
-        >
-          {submitting ? "Signing in…" : "Sign In"}
-        </button>
-        <p className="text-white">
-          Don&apos;t you have an account?{" "}
-          <Anchor
-            className="text-white font-bold border p-1 rounded hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            to="/signup"
-          >
-            Sign up
-          </Anchor>
-        </p>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

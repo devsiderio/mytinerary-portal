@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import CardItinerary from "../components/CardItinerary";
-import BackToCities from "./BackToCities";
 import itinerary_actions from "../store/actions/itineraries";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 const { read_itineraries_from_city } = itinerary_actions;
@@ -21,109 +21,152 @@ export default function CardCityDetail({
   id,
 }: CardCityDetailProps) {
   const [show, setShow] = useState(false);
-  const [loadingItineraries, setLoadingItineraries] = useState(true);
   const itineraries = useAppSelector(
     (store) => store.itineraries.itineraries_from_city
   );
+  const loading = useAppSelector((store) => store.itineraries.loading);
+  const error = useAppSelector((store) => store.itineraries.error);
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    let active = true;
-    void dispatch(read_itineraries_from_city({ city_id: id }))
-      .unwrap()
-      .then(
-        () => {
-          if (active) setLoadingItineraries(false);
-        },
-        () => {
-          if (active) setLoadingItineraries(false);
-        }
-      );
-    return () => {
-      active = false;
-    };
+    void dispatch(read_itineraries_from_city({ city_id: id }));
   }, [id, dispatch]);
 
   return (
-    <div className="bg-details rounded-lg w-full flex-grow">
-      <div className="w-full flex flex-col items-center my-10 px-2">
-        <img src={photo} alt={city} className="rounded-lg w-11/12" />
-        <h1 className="text-3xl md:text-4xl lg:text-6xl mt-10 font-bold text-indigo-900 bg-white/85 rounded-lg px-4 py-1 text-center">
-          {city}
-        </h1>
-        <p className="text-xl md:text-2xl lg:text-3xl max-w-4xl font-bold my-4 bg-white/85 rounded-lg px-4 py-1 text-center">
-          {country}
-        </p>
-        <p className="w-11/12 max-w-4xl text-center text-black font-medium bg-white/80 rounded-lg p-3">
-          {descr}
-        </p>
-        <BackToCities />
-        <h2 className="text-4xl font-bold text-center text-indigo-900 bg-white/85 rounded-lg px-4 py-1 mb-4 mt-24">
-          Itineraries
-        </h2>
-        <button
-          type="button"
-          onClick={() => setShow((value) => !value)}
-          aria-expanded={show}
-          aria-controls="itineraries-panel"
-          className="shadow bg-purple-700 hover:bg-purple-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900 text-white font-bold py-2 px-4 rounded cursor-pointer w-[200px] text-center"
-        >
-          {show ? (
-            <>
-              Hide <span aria-hidden="true">↑</span>
-            </>
-          ) : (
-            <>
-              View <span aria-hidden="true">↓</span>
-            </>
-          )}
-        </button>
-        {show && (
-          <div
-            id="itineraries-panel"
-            className="w-full flex flex-col items-center"
+    <article className="flex flex-1 flex-col">
+      <div className="border-b border-line bg-surface">
+        <div className="page-container py-3">
+          <Link
+            to="/cities"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal hover:underline hover:underline-offset-4"
           >
-            {loadingItineraries ? (
-              <p
-                role="status"
-                className="text-2xl font-semibold text-indigo-900 bg-white/85 rounded-lg px-4 py-2 mt-8"
-              >
-                Loading itineraries…
-              </p>
-            ) : itineraries.length === 0 ? (
-              <div className="flex flex-col justify-center items-center text-center bg-slate-900/80 rounded-xl p-4 mt-6 max-w-lg">
-                <p aria-hidden="true" className="text-6xl my-4">
-                  🦆
-                </p>
-                <h3 className="text-3xl font-bold text-white">Ooops!</h3>
-                <p className="text-2xl text-center font-bold text-white p-4">
-                  There are no itineraries (yet) for this city.
-                </p>
-              </div>
-            ) : (
-              <div className="w-full flex flex-col items-center">
-                {itineraries.map((each) => {
-                  const cityRef =
-                    typeof each.city_id === "object" ? each.city_id : null;
-                  return (
-                    <CardItinerary
-                      key={each._id}
-                      src={each.photo}
-                      alt={each.name}
-                      text={each.name}
-                      user={cityRef?.admin_id}
-                      tags={each.tags}
-                      duration={each.duration}
-                      price={each.price}
-                      itineraryId={each._id}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.75}
+              stroke="currentColor"
+              className="h-4 w-4"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M10.5 19.5L3 12l7.5-7.5M3 12h18"
+              />
+            </svg>
+            Back to cities
+          </Link>
+        </div>
       </div>
-    </div>
+
+      <div className="page-container py-8 sm:py-10">
+        <div className="overflow-hidden rounded-lg border border-line bg-surface">
+          <img
+            src={photo}
+            alt={`${city}, ${country}`}
+            className="aspect-[16/9] w-full object-cover"
+          />
+        </div>
+
+        <header className="mt-8 max-w-3xl">
+          <p className="eyebrow">{country}</p>
+          <h1 className="mt-1 text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+            {city}
+          </h1>
+          {descr && (
+            <p className="mt-5 text-lg leading-relaxed text-ink-muted">
+              {descr}
+            </p>
+          )}
+        </header>
+
+        <section className="mt-12" aria-labelledby="itineraries-title">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow">Plan your days</p>
+              <h2
+                id="itineraries-title"
+                className="mt-1 text-3xl font-semibold text-ink"
+              >
+                Itineraries
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShow((value) => !value)}
+              aria-expanded={show}
+              aria-controls="itineraries-panel"
+              className="btn btn-primary self-start sm:self-auto"
+            >
+              {show ? (
+                <>
+                  Hide itineraries <span aria-hidden="true">↑</span>
+                </>
+              ) : (
+                <>
+                  View itineraries <span aria-hidden="true">↓</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {show && (
+            <div id="itineraries-panel" className="mt-6">
+              {loading ? (
+                <p
+                  role="status"
+                  className="text-base font-medium text-ink-muted"
+                >
+                  Loading itineraries…
+                </p>
+              ) : error ? (
+                <div role="alert" className="card max-w-xl p-6">
+                  <p className="text-sm font-semibold text-ink">{error}</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary mt-4"
+                    onClick={() =>
+                      void dispatch(read_itineraries_from_city({ city_id: id }))
+                    }
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : itineraries.length === 0 ? (
+                <div className="card max-w-xl p-6">
+                  <h3 className="text-xl font-semibold text-ink">
+                    No itineraries yet
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                    There are no itineraries for this city yet. Check back soon.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-6">
+                  {itineraries.map((each) => {
+                    const cityRef =
+                      typeof each.city_id === "object" ? each.city_id : null;
+                    return (
+                      <CardItinerary
+                        key={each._id}
+                        src={each.photo}
+                        alt={each.name}
+                        text={each.name}
+                        user={cityRef?.admin_id}
+                        tags={each.tags}
+                        duration={each.duration}
+                        price={each.price}
+                        itineraryId={each._id}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+    </article>
   );
 }

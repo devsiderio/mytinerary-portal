@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import axios from "axios";
 import SignUp from "./SignUp";
@@ -21,9 +21,6 @@ beforeEach(() => {
   localStorage.clear();
   vi.mocked(axios.get).mockReset();
   vi.mocked(axios.post).mockReset();
-  vi.mocked(axios.get).mockResolvedValue({
-    data: [{ name: { common: "Argentina" } }, { name: { common: "Brasil" } }],
-  });
 });
 
 afterEach(cleanup);
@@ -38,12 +35,9 @@ function renderSignUp() {
   );
 }
 
-async function fillSignUpForm() {
-  await waitFor(() => {
-    expect(screen.getByRole("option", { name: "Argentina" })).toBeInTheDocument();
-  });
+function fillSignUpForm() {
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Ana" } });
-  fireEvent.change(screen.getByLabelText("Last Name"), {
+  fireEvent.change(screen.getByLabelText("Last name"), {
     target: { value: "Pérez" },
   });
   fireEvent.change(screen.getByLabelText("Country"), {
@@ -61,9 +55,17 @@ async function fillSignUpForm() {
 }
 
 describe("SignUp", () => {
+  it("usa la lista local de países sin pedir red", () => {
+    renderSignUp();
+    const select = screen.getByLabelText("Country");
+    expect(select.tagName).toBe("SELECT");
+    expect(screen.getAllByRole("option").length).toBeGreaterThan(190);
+    expect(axios.get).not.toHaveBeenCalled();
+  });
+
   it("valida los campos obligatorios sin llamar a la API", async () => {
     renderSignUp();
-    fireEvent.click(screen.getByRole("button", { name: "Sign Up" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Name is required.");
@@ -71,31 +73,23 @@ describe("SignUp", () => {
     expect(axios.post).not.toHaveBeenCalled();
   });
 
-  it("envía el registro y navega a Sign In con mensaje de éxito", async () => {
+  it("envía el registro y navega a Sign in con mensaje de éxito", async () => {
     vi.mocked(axios.post).mockResolvedValue({
       data: { success: true, message: "ok", response: "id" },
     });
     renderSignUp();
-    await fillSignUpForm();
-    fireEvent.click(screen.getByRole("button", { name: "Sign Up" }));
+    fillSignUpForm();
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
-    expect(await screen.findByText("Sign In!")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Sign in" })
+    ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "User registered. You can sign in now."
+      "Account created. You can sign in now."
     );
     expect(axios.post).toHaveBeenCalledWith(
       expect.stringContaining("auth/signup"),
       expect.objectContaining({ mail: "ana@example.com", country: "Argentina" })
     );
-  });
-
-  it("muestra un campo de texto para el país si falla la lista externa", async () => {
-    vi.mocked(axios.get).mockRejectedValue(new Error("sin red"));
-    renderSignUp();
-
-    expect(
-      await screen.findByText(/We could not load the country list/)
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText("Country").tagName).toBe("INPUT");
   });
 });

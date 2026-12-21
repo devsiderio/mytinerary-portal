@@ -65,7 +65,7 @@ describe("SignIn", () => {
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "12345678" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByText("Home destination")).toBeInTheDocument();
     expect(axios.post).toHaveBeenCalledWith(
@@ -88,7 +88,7 @@ describe("SignIn", () => {
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "incorrecta" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent("Invalid credentials");

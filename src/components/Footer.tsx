@@ -1,32 +1,49 @@
-import { Link as Anchor } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="bg-black text-white">
-      <div className="container mx-auto flex flex-wrap justify-between items-center gap-4 px-4 py-8">
-        <Anchor
-          to="/"
-          className="text-xl md:text-2xl font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          MyTinerary
-        </Anchor>
+    <footer className="mt-16 border-t border-line bg-surface">
+      <div className="page-container flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-sm">
+          <Link
+            to="/"
+            className="font-display text-2xl font-semibold text-ink hover:text-accent"
+          >
+            MyTinerary
+          </Link>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+            Travel guides and itineraries shared by people who know and love
+            their cities.
+          </p>
+        </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap gap-6 mr-4">
-          <Anchor
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink hover:text-accent"
+          >
+            Home
+          </Link>
+          <Link
             to="/cities"
-            className="text-base md:text-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink hover:text-accent"
           >
             Cities
-          </Anchor>
+          </Link>
           <a
-            href="https://github.com/devsiderio"
+            href="https://github.com/devsiderio/mytinerary-portal"
             target="_blank"
             rel="noreferrer"
-            className="text-base md:text-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink hover:text-accent"
           >
-            GitHub
+            Source on GitHub
           </a>
         </nav>
+      </div>
+      <div className="border-t border-line">
+        <div className="page-container py-4 text-xs text-ink-muted">
+          Built by Mariano J. Portal · MIT License
+        </div>
       </div>
     </footer>
   );

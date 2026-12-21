@@ -21,20 +21,11 @@ export default function Carousel({ data }: CarouselProps) {
 
   return (
     <div
-      className="flex justify-center items-center"
       role="region"
       aria-roledescription="carousel"
-      aria-label="Popular cities"
+      aria-label="Popular destinations"
     >
-      <Arrow
-        direction="M15.75 19.5L8.25 12l7.5-7.5"
-        onClick={prevSlide}
-        label="Previous cities"
-      />
-      <div
-        className="flex w-11/12 flex-wrap justify-center text-center mt-5"
-        aria-live="polite"
-      >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {visible.map((each) => (
           <CardPolaroid
             key={each._id}
@@ -45,11 +36,27 @@ export default function Carousel({ data }: CarouselProps) {
           />
         ))}
       </div>
-      <Arrow
-        direction="M8.25 4.5l7.5 7.5-7.5 7.5"
-        onClick={nextSlide}
-        label="Next cities"
-      />
+      <div className="mt-6 flex items-center justify-center gap-4">
+        <Arrow
+          direction="M15.75 19.5L8.25 12l7.5-7.5"
+          onClick={prevSlide}
+          label="Previous cities"
+          disabled={totalPages <= 1}
+        />
+        <p
+          role="status"
+          aria-live="polite"
+          className="min-w-16 text-center text-sm font-medium text-ink-muted"
+        >
+          {currentPage + 1} / {totalPages}
+        </p>
+        <Arrow
+          direction="M8.25 4.5l7.5 7.5-7.5 7.5"
+          onClick={nextSlide}
+          label="Next cities"
+          disabled={totalPages <= 1}
+        />
+      </div>
     </div>
   );
 }

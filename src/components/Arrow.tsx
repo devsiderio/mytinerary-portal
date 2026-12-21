@@ -2,24 +2,31 @@ interface ArrowProps {
   direction: string;
   onClick: () => void;
   label: string;
+  disabled?: boolean;
 }
 
-export default function Arrow({ direction, onClick, label }: ArrowProps) {
+export default function Arrow({
+  direction,
+  onClick,
+  label,
+  disabled = false,
+}: ArrowProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="text-black w-11 h-11 shrink-0 rounded-full flex items-center justify-center cursor-pointer hover:bg-black/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-800"
+      disabled={disabled}
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-colors hover:border-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
     >
       <svg
         aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"
-        strokeWidth={1.5}
+        strokeWidth={1.75}
         stroke="currentColor"
-        className="w-10 h-10"
+        className="h-5 w-5"
       >
         <path strokeLinecap="round" strokeLinejoin="round" d={direction} />
       </svg>

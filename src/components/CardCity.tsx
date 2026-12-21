@@ -1,21 +1,41 @@
-import { Link as Anchor } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 interface CardCityProps {
   src: string;
   alt: string;
   text: string;
+  country?: string;
   id: string;
 }
 
-function CardCity({ src, alt, text, id }: CardCityProps) {
+function CardCity({ src, alt, text, country, id }: CardCityProps) {
   return (
-    <Anchor
+    <Link
       to={"/city/" + id}
-      className="transition-transform transform hover:-translate-y-1 w-5/5 md:w-2/5 lg:w-1/4 xl:w-1/5 flex flex-col items-center p-2 m-1 rounded-lg border border-gray-300 shadow-md bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-800"
+      className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong"
     >
-      <img src={src} alt={alt} className="rounded-lg" loading="lazy" />
-      <p className="text-2xl mt-1 font-semibold text-indigo-800">{text}</p>
-    </Anchor>
+      <div className="aspect-[4/3] overflow-hidden bg-accent-soft">
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
+      </div>
+      <div className="flex flex-1 flex-col px-4 py-4">
+        {country && (
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-teal">
+            {country}
+          </p>
+        )}
+        <h3 className="mt-1 font-display text-xl font-semibold text-ink">
+          {text}
+        </h3>
+        <span className="mt-3 text-sm font-semibold text-accent group-hover:underline group-hover:underline-offset-4">
+          View guide
+        </span>
+      </div>
+    </Link>
   );
 }
 

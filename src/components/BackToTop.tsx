@@ -5,7 +5,7 @@ function BackToTop() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsVisible(window.scrollY > 300);
+      setIsVisible(window.scrollY > 400);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -29,11 +29,11 @@ function BackToTop() {
     <button
       type="button"
       className={`${
-        isVisible ? "block" : "hidden"
-      } fixed bottom-5 right-5 bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-4 rounded-full shadow-md transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900`}
+        isVisible ? "inline-flex" : "hidden"
+      } fixed bottom-6 right-6 z-30 min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-lg transition-colors hover:border-ink hover:bg-paper`}
       onClick={scrollToTop}
     >
-      <span aria-hidden="true">↑</span> Back to Top
+      <span aria-hidden="true">↑</span> Back to top
     </button>
   );
 }
