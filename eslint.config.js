@@ -2,12 +2,14 @@ import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
+import tseslint from "typescript-eslint";
 
-export default [
+export default tseslint.config(
   { ignores: ["dist"] },
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
-    files: ["**/*.{js,jsx}"],
+    files: ["**/*.{ts,tsx}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -27,11 +29,11 @@ export default [
     },
   },
   {
-    files: ["src/router.jsx"],
+    files: ["src/router.tsx"],
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
-    files: ["vite.config.js"],
+    files: ["eslint.config.js", "vite.config.ts"],
     languageOptions: { globals: globals.node },
-  },
-];
+  }
+);
