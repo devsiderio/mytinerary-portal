@@ -2,23 +2,20 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import apiUrl from "../../apiUrl";
 
-const read_6_users = createAsyncThunk("read_6_users", async () => {
-  try {
-    let users = await axios(apiUrl + "users");
-    return {
-      users: users.data.response,
-    };
-  } catch (error) {
-    console.log(error);
-    return {
-      users: [],
-    };
+function getErrorMessages(error) {
+  const data = error.response?.data;
+  if (Array.isArray(data?.messages) && data.messages.length) {
+    return data.messages;
   }
-});
+  if (data?.message) {
+    return [data.message];
+  }
+  return ["We could not complete the request. Please try again."];
+}
 
 const signin = createAsyncThunk("signin", async (obj) => {
   try {
-    let data = await axios.post(apiUrl + "auth/signin", obj.data);
+    const data = await axios.post(apiUrl + "auth/signin", obj.data);
     localStorage.setItem("token", data.data.response.token);
     return {
       user: data.data.response.user,
@@ -26,57 +23,49 @@ const signin = createAsyncThunk("signin", async (obj) => {
       messages: [],
     };
   } catch (error) {
-    // console.log(error);
     return {
       user: {},
       token: "",
-      messages: error.response.data.messages || [error.response.data.message],
+      messages: getErrorMessages(error),
     };
   }
 });
 
 const signin_token = createAsyncThunk("signin_token", async () => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    return { user: {}, token: "" };
+  }
   try {
-    let token = localStorage.getItem("token");
-    let authorization = { headers: { Authorization: `Bearer ${token}` } };
-    let data = await axios.post(apiUrl + "auth/token", null, authorization);
+    const authorization = { headers: { Authorization: `Bearer ${token}` } };
+    const data = await axios.post(apiUrl + "auth/token", null, authorization);
     localStorage.setItem("token", data.data.response.token);
     return {
       user: data.data.response.user,
       token: data.data.response.token,
     };
-  } catch (error) {
-    console.log(error);
-    return {
-      user: {},
-      token: "",
-    };
+  } catch {
+    localStorage.removeItem("token");
+    return { user: {}, token: "" };
   }
 });
 
 const signout = createAsyncThunk("signout", async () => {
+  const token = localStorage.getItem("token");
   try {
-    let token = localStorage.getItem("token");
-    let authorization = { headers: { Authorization: `Bearer ${token}` } };
-    let data = await axios.post(apiUrl + "auth/signout", null, authorization);
-    console.log(data);
+    if (token) {
+      const authorization = { headers: { Authorization: `Bearer ${token}` } };
+      await axios.post(apiUrl + "auth/signout", null, authorization);
+    }
+  } catch {
+    // Aunque falle en el servidor, cerramos la sesión local.
+  } finally {
     localStorage.removeItem("token");
-    console.log("Logged out");
-    return {
-      user: {},
-      token: "",
-    };
-  } catch (error) {
-    console.log(error);
-    return {
-      user: {},
-      token: "",
-    };
   }
+  return { user: {}, token: "" };
 });
 
 const user_actions = {
-  read_6_users,
   signin,
   signin_token,
   signout,

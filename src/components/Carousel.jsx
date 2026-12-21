@@ -1,48 +1,50 @@
-import Arrow from "../components/Arrow";
-import CardPolaroid from "../components/CardPolaroid";
 import { useState } from "react";
+import Arrow from "./Arrow";
+import CardPolaroid from "./CardPolaroid";
+
+const PER_PAGE = 4;
 
 export default function Carousel({ data }) {
-  let [counter, setCounter] = useState(0);
-  let [counterTo, setCounterTo] = useState(4);
+  const [page, setPage] = useState(0);
+  const totalPages = Math.max(1, Math.ceil(data.length / PER_PAGE));
+  const currentPage = ((page % totalPages) + totalPages) % totalPages;
+  const start = currentPage * PER_PAGE;
+  const visible = data.slice(start, start + PER_PAGE);
 
-  function next_slide() {
-    if (data.length <= counterTo) {
-      setCounter(0);
-      setCounterTo(4);
-    } else {
-      setCounter(counter + 4);
-      setCounterTo(counterTo + 4);
-    }
-    console.log(counter);
-    console.log(counterTo);
-  }
-  function prev_slide() {
-    if (counter <= 0) {
-      setCounter(data.length - 4);
-      setCounterTo(data.length);
-    } else {
-      setCounter(counter - 4);
-      setCounterTo(counterTo - 4);
-    }
-    console.log(counter);
-    console.log(counterTo);
-  }
+  const nextSlide = () => setPage((value) => (value + 1) % totalPages);
+  const prevSlide = () => setPage((value) => (value - 1 + totalPages) % totalPages);
+
   return (
-    <div className="flex justify-center items-center">
-      <Arrow direction="M15.75 19.5L8.25 12l7.5-7.5" onClick={prev_slide} />
-      <div className="flex w-11/12 flex-wrap justify-center text-center mt-5">
-        {data.slice(counter, counterTo).map((each) => (
+    <div
+      className="flex justify-center items-center"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Popular cities"
+    >
+      <Arrow
+        direction="M15.75 19.5L8.25 12l7.5-7.5"
+        onClick={prevSlide}
+        label="Previous cities"
+      />
+      <div
+        className="flex w-11/12 flex-wrap justify-center text-center mt-5"
+        aria-live="polite"
+      >
+        {visible.map((each) => (
           <CardPolaroid
             key={each._id}
             src={each.photo}
-            alt={each._id}
+            alt={each.city}
             text={each.city}
             id={each._id}
           />
         ))}
       </div>
-      <Arrow direction="M8.25 4.5l7.5 7.5-7.5 7.5" onClick={next_slide} />
+      <Arrow
+        direction="M8.25 4.5l7.5 7.5-7.5 7.5"
+        onClick={nextSlide}
+        label="Next cities"
+      />
     </div>
   );
 }

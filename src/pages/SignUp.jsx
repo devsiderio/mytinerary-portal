@@ -2,36 +2,61 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import apiUrl from "../apiUrl";
 import { Link as Anchor, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+
+const initialFormData = {
+  name: "",
+  lastName: "",
+  country: "",
+  photo: "",
+  mail: "",
+  password: "",
+};
 
 export default function SignUp() {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    name: "",
-    lastName: "",
-    country: "",
-    photo: "",
-    mail: "",
-    password: "",
-  });
+  const [formData, setFormData] = useState(initialFormData);
   const [countries, setCountries] = useState([]);
+  const [loadingCountries, setLoadingCountries] = useState(true);
+  const [countriesError, setCountriesError] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const sortedCountries = countries.slice().sort();
 
   useEffect(() => {
-    axios("https://restcountries.com/v3.1/all?fields=name").then(({ data }) =>
-      setCountries(data.map((country) => country.name.common))
-    );
+    const controller = new AbortController();
+    axios
+      .get("https://restcountries.com/v3.1/all?fields=name", {
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        setCountries(data.map((country) => country.name.common).sort());
+        setCountriesError("");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setCountriesError(
+            "We could not load the country list. You can type your country below."
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingCountries(false);
+      });
+    return () => controller.abort();
   }, []);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((current) => ({
+      ...current,
       [name]: value,
-    });
+    }));
   };
 
-  const handleSignUp = async () => {
+  async function handleSignUp(event) {
+    event.preventDefault();
+    setError("");
+
     const requiredFields = {
       name: "Name",
       lastName: "Last Name",
@@ -40,60 +65,64 @@ export default function SignUp() {
       mail: "Mail",
       password: "Password",
     };
-
     const errorMessages = [];
 
-    for (const field in requiredFields) {
-      if (!formData[field]) {
-        errorMessages.push(`${requiredFields[field]} is required.`);
+    for (const [field, label] of Object.entries(requiredFields)) {
+      if (!formData[field]?.trim()) {
+        errorMessages.push(`${label} is required.`);
       }
     }
-
+    if (
+      formData.password.trim() &&
+      (formData.password.length < 8 || formData.password.length > 40)
+    ) {
+      errorMessages.push("Password must be between 8 and 40 characters.");
+    }
     if (errorMessages.length > 0) {
-      Swal.fire({
-        title: "Validation Error",
-        icon: "error",
-        html: errorMessages.map((message) => `<p>${message}</p>`).join(""),
-      });
+      setError(errorMessages.join(" "));
       return;
     }
 
+    setSubmitting(true);
     try {
-      const response = await axios.post(apiUrl + "auth/signup", formData);
-      if (response.data) {
-        Swal.fire({
-          icon: "success",
-          title: "User registered",
-          showConfirmButton: false,
-          timer: 1500,
-        });
-        navigate("/signin");
-      } else if (response.data?.payload?.messages) {
-        Swal.fire({
-          title: "Something went wrong!",
-          icon: "error",
-          html: response.data.payload.messages
-            .map((each) => `<p>${each}</p>`)
-            .join(""),
-        });
-      }
-    } catch (error) {
-      console.error("Error during registration:", error);
-      Swal.fire({
-        title: "Ooops!",
-        text: "An error occurred. Check that your password has between 8 and 40 😋",
-        icon: "error",
-        showConfirmButton: true,
+      await axios.post(apiUrl + "auth/signup", formData);
+      navigate("/signin", {
+        state: { message: "User registered. You can sign in now." },
       });
+    } catch (err) {
+      const data = err.response?.data;
+      const messages = Array.isArray(data?.messages)
+        ? data.messages
+        : data?.message
+          ? [data.message]
+          : [];
+      setError(
+        messages.length
+          ? messages.join(" ")
+          : "We could not create your account. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
     }
-  };
+  }
 
   return (
     <div className="flex flex-grow justify-center items-center bg-signup">
-      <form className="w-full text-center max-w-md p-4 my-16 bg-transparent backdrop-blur-sm rounded-lg shadow-md">
+      <form
+        onSubmit={handleSignUp}
+        className="w-full text-center max-w-md p-6 my-16 bg-slate-900/75 backdrop-blur-sm rounded-lg shadow-md"
+      >
         <h1 className="text-4xl text-white font-extrabold text-center mb-4">
           Sign Up!
         </h1>
+        {error && (
+          <p
+            role="alert"
+            className="mb-4 rounded bg-red-100 p-3 text-left font-semibold text-red-900"
+          >
+            {error}
+          </p>
+        )}
         <div className="mb-4">
           <label htmlFor="name" className="block text-white font-bold mb-2">
             Name
@@ -102,9 +131,10 @@ export default function SignUp() {
             type="text"
             name="name"
             id="name"
+            autoComplete="given-name"
             value={formData.name}
             onChange={handleInputChange}
-            className="input-field mb-2 px-4 py-2 w-full border rounded focus:ring focus:ring-blue-500"
+            className="mb-2 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
             placeholder="Name"
           />
         </div>
@@ -116,9 +146,10 @@ export default function SignUp() {
             type="text"
             name="lastName"
             id="lastName"
+            autoComplete="family-name"
             value={formData.lastName}
             onChange={handleInputChange}
-            className="input-field mb-2 px-4 py-2 w-full border rounded focus:ring focus:ring-blue-500"
+            className="mb-2 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
             placeholder="Last Name"
           />
         </div>
@@ -126,33 +157,56 @@ export default function SignUp() {
           <label htmlFor="country" className="block text-white font-bold mb-2">
             Country
           </label>
-          <select
-            name="country"
-            id="country"
-            value={formData.country}
-            onChange={handleInputChange}
-            className="input-field text-center bg-white mb-2 px-4 py-2 w-full border rounded focus:ring focus:ring-blue-500"
-          >
-            <option value="">-- Select a country --</option>
-            {sortedCountries.length > 0 &&
-              sortedCountries.map((country) => (
+          {countriesError ? (
+            <>
+              <input
+                type="text"
+                name="country"
+                id="country"
+                autoComplete="country-name"
+                value={formData.country}
+                onChange={handleInputChange}
+                className="mb-2 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
+                placeholder="Type your country"
+              />
+              <p className="text-sm font-semibold text-white">
+                {countriesError}
+              </p>
+            </>
+          ) : (
+            <select
+              name="country"
+              id="country"
+              autoComplete="country-name"
+              value={formData.country}
+              onChange={handleInputChange}
+              disabled={loadingCountries}
+              className="text-center bg-white text-gray-900 mb-2 px-4 py-2 w-full border rounded focus:outline-none focus:ring-2 focus:ring-blue-700 disabled:opacity-70"
+            >
+              <option value="">
+                {loadingCountries
+                  ? "Loading countries…"
+                  : "-- Select a country --"}
+              </option>
+              {sortedCountries.map((country) => (
                 <option key={`opt-country-${country}`} value={country}>
                   {country}
                 </option>
               ))}
-          </select>
+            </select>
+          )}
         </div>
         <div className="mb-4">
           <label htmlFor="photo" className="block text-white font-bold mb-2">
             Photo URL
           </label>
           <input
-            type="text"
+            type="url"
             name="photo"
             id="photo"
             value={formData.photo}
             onChange={handleInputChange}
-            className="input-field mb-2 px-4 py-2 w-full border rounded focus:ring focus:ring-blue-500"
+            className="mb-2 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
             placeholder="Photo URL"
           />
         </div>
@@ -161,12 +215,13 @@ export default function SignUp() {
             Mail
           </label>
           <input
-            type="text"
+            type="email"
             name="mail"
             id="mail"
+            autoComplete="email"
             value={formData.mail}
             onChange={handleInputChange}
-            className="input-field mb-2 px-4 py-2 w-full border rounded focus:ring focus:ring-blue-500"
+            className="mb-2 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
             placeholder="Mail"
           />
         </div>
@@ -178,23 +233,26 @@ export default function SignUp() {
             type="password"
             name="password"
             id="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={40}
             value={formData.password}
             onChange={handleInputChange}
-            className="input-field mb-2 px-4 py-2 w-full border rounded focus:ring focus:ring-blue-500"
-            placeholder="Password"
+            className="mb-2 px-4 py-2 w-full border rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700"
+            placeholder="Password (8 to 40 characters)"
           />
         </div>
         <button
-          type="button"
-          className="mb-2 px-4 py-2 w-full bg-blue-500 text-white font-bold rounded hover:bg-blue-600 focus:ring focus:ring-blue-400"
-          onClick={handleSignUp}
+          type="submit"
+          disabled={submitting}
+          className="mb-2 px-4 py-2 w-full bg-blue-700 text-white font-bold rounded hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-70"
         >
-          Sign Up
+          {submitting ? "Creating account…" : "Sign Up"}
         </button>
         <p className="mt-2 text-white text-center">
           Already have an account?{" "}
           <Anchor
-            className="text-white font-bold border p-1 rounded hover:bg-blue-600 focus:ring focus:ring-blue-400 cursor-pointer"
+            className="text-white font-bold border p-1 rounded hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             to="/signin"
           >
             Sign in

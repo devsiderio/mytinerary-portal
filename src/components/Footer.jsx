@@ -2,21 +2,31 @@ import { Link as Anchor } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="bg-black text-white h-48">
-      <div className="container mx-auto flex justify-between items-center mt-20 py-10">
-        <div className="ml-4">
-          <Anchor to="/" className="text-1xl md:text-2xl font-bold">
-            MyTinerary
-          </Anchor>
-        </div>
+    <footer className="bg-black text-white">
+      <div className="container mx-auto flex flex-wrap justify-between items-center gap-4 px-4 py-8">
+        <Anchor
+          to="/"
+          className="text-xl md:text-2xl font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          MyTinerary
+        </Anchor>
 
-        <div className="flex gap-4 mr-4">
-          <p className="text-1xl font-semi-bold">About Us</p>
-          <p className="text-1xl font-semi-bold">Contact</p>
-          <Anchor to="/cities" className="text-1xl font-semi-bold">
+        <nav aria-label="Footer" className="flex flex-wrap gap-6 mr-4">
+          <Anchor
+            to="/cities"
+            className="text-base md:text-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
             Cities
           </Anchor>
-        </div>
+          <a
+            href="https://github.com/devsiderio"
+            target="_blank"
+            rel="noreferrer"
+            className="text-base md:text-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            GitHub
+          </a>
+        </nav>
       </div>
     </footer>
   );
