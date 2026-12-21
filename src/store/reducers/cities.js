@@ -4,42 +4,39 @@ const { read_carousel, read_cities, read_city } = city_actions;
 
 const initial_state = {
   carousel: [],
+  carouselLoaded: false,
   cities: [],
-  city: {},
-  loading: false,
+  loading: true,
+  city: null,
+  cityLoaded: false,
 };
 
 const city_reducer = createReducer(initial_state, (builder) =>
   builder
-    .addCase(read_carousel.fulfilled, (state, action) => {
-      let new_state = {
-        ...state,
-        carousel: action.payload.carousel,
-      };
-      return new_state;
-    })
-    .addCase(read_cities.fulfilled, (state, action) => {
-      let new_state = {
-        ...state,
-        cities: action.payload.cities,
-        loading: false,
-      };
-      return new_state;
-    })
-    .addCase(read_cities.pending, (state) => {
-      let new_state = {
-        ...state,
-        loading: true,
-      };
-      return new_state;
-    })
-    .addCase(read_city.fulfilled, (state, action) => {
-      let new_state = {
-        ...state,
-        city: action.payload.city,
-      };
-      return new_state;
-    })
+    .addCase(read_carousel.fulfilled, (state, action) => ({
+      ...state,
+      carousel: action.payload.carousel,
+      carouselLoaded: true,
+    }))
+    .addCase(read_cities.pending, (state) => ({
+      ...state,
+      loading: true,
+    }))
+    .addCase(read_cities.fulfilled, (state, action) => ({
+      ...state,
+      cities: action.payload.cities,
+      loading: false,
+    }))
+    .addCase(read_city.pending, (state) => ({
+      ...state,
+      city: null,
+      cityLoaded: false,
+    }))
+    .addCase(read_city.fulfilled, (state, action) => ({
+      ...state,
+      city: action.payload.city,
+      cityLoaded: true,
+    }))
 );
 
 export default city_reducer;

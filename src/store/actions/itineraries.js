@@ -6,12 +6,13 @@ const read_itineraries_from_city = createAsyncThunk(
   "read_itineraries_from_city",
   async (obj) => {
     try {
-      let data = await axios(apiUrl + "itineraries?city_id=" + obj.city_id);
+      const data = await axios(
+        apiUrl + "itineraries?city_id=" + encodeURIComponent(obj.city_id)
+      );
       return {
-        itineraries_from_city: data.data.response,
+        itineraries_from_city: data.data.response ?? [],
       };
-    } catch (error) {
-      console.log(error);
+    } catch {
       return {
         itineraries_from_city: [],
       };

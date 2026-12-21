@@ -7,7 +7,7 @@ const { read_itineraries_from_city } = itinerary_actions;
 
 export default function CardCityDetail({ photo, country, city, descr, id }) {
   const [show, setShow] = useState(false);
-  const [loadingCityInfo, setLoadingCityInfo] = useState(true);
+  const [loadingItineraries, setLoadingItineraries] = useState(true);
   const itineraries = useSelector(
     (store) => store.itineraries.itineraries_from_city
   );
@@ -16,83 +16,87 @@ export default function CardCityDetail({ photo, country, city, descr, id }) {
   useEffect(() => {
     let active = true;
     dispatch(read_itineraries_from_city({ city_id: id })).then(() => {
-      if (active) setLoadingCityInfo(false);
+      if (active) setLoadingItineraries(false);
     });
     return () => {
       active = false;
     };
   }, [id, dispatch]);
-  // console.log(itineraries);
+
   return (
     <div className="bg-details rounded-lg w-full flex-grow">
-      <div className="w-full flex flex-col items-center my-10">
-        {loadingCityInfo ? (
-          <p className="text-2xl font-semibold text-indigo-600 mt-72">
-            Loading city details... 🌆
-          </p>
-        ) : (
-          <>
-            <img src={photo} alt={city} className="rounded-lg w-11/12" />
-            <p className="text-3xl md:text-4xl lg:text-6xl mt-10 font-bold text-indigo-600">
-              {city}
-            </p>
-            <p className="text-1xl md:text-2xl lg:text-3xl max-w-4xl font-bold my-4">
-              {country}
-            </p>
-            <p className="w-11/12 text-center">{descr}</p>
-            <BackToCities />
-            {itineraries.length === 0 ? (
-              <div className="flex-col flex justify-center items-center">
-                <h2 className="text-4xl font-bold text-center text-indigo-600 mb-4 mt-24">
-                  Itineraries
-                </h2>
-                <span
-                  onClick={() => setShow(!show)}
-                  className="shadow bg-purple-500 hover:bg-purple-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-4 rounded cursor-pointer w-[200px] text-center"
-                >
-                  {show ? <p>Hide &uarr;</p> : <p>View &darr;</p>}
-                </span>
-                {show && (
-                  <>
-                    {" "}
-                    <h2 className="text-6xl my-8">🦆</h2>
-                    <h4 className="text-4xl font-semibold text-white">
-                      Ooops!
-                    </h4>
-                    <p className="text-2xl text-center font-bold text-white p-4">
-                      There are no itineraries (yet) for this city 🏞️✨
-                    </p>
-                  </>
-                )}
+      <div className="w-full flex flex-col items-center my-10 px-2">
+        <img src={photo} alt={city} className="rounded-lg w-11/12" />
+        <h1 className="text-3xl md:text-4xl lg:text-6xl mt-10 font-bold text-indigo-900 bg-white/85 rounded-lg px-4 py-1 text-center">
+          {city}
+        </h1>
+        <p className="text-xl md:text-2xl lg:text-3xl max-w-4xl font-bold my-4 bg-white/85 rounded-lg px-4 py-1 text-center">
+          {country}
+        </p>
+        <p className="w-11/12 max-w-4xl text-center text-black font-medium bg-white/80 rounded-lg p-3">
+          {descr}
+        </p>
+        <BackToCities />
+        <h2 className="text-4xl font-bold text-center text-indigo-900 bg-white/85 rounded-lg px-4 py-1 mb-4 mt-24">
+          Itineraries
+        </h2>
+        <button
+          type="button"
+          onClick={() => setShow((value) => !value)}
+          aria-expanded={show}
+          aria-controls="itineraries-panel"
+          className="shadow bg-purple-700 hover:bg-purple-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-900 text-white font-bold py-2 px-4 rounded cursor-pointer w-[200px] text-center"
+        >
+          {show ? (
+            <>
+              Hide <span aria-hidden="true">↑</span>
+            </>
+          ) : (
+            <>
+              View <span aria-hidden="true">↓</span>
+            </>
+          )}
+        </button>
+        {show && (
+          <div
+            id="itineraries-panel"
+            className="w-full flex flex-col items-center"
+          >
+            {loadingItineraries ? (
+              <p
+                role="status"
+                className="text-2xl font-semibold text-indigo-900 bg-white/85 rounded-lg px-4 py-2 mt-8"
+              >
+                Loading itineraries…
+              </p>
+            ) : itineraries.length === 0 ? (
+              <div className="flex flex-col justify-center items-center text-center bg-slate-900/80 rounded-xl p-4 mt-6 max-w-lg">
+                <p aria-hidden="true" className="text-6xl my-4">
+                  🦆
+                </p>
+                <h3 className="text-3xl font-bold text-white">Ooops!</h3>
+                <p className="text-2xl text-center font-bold text-white p-4">
+                  There are no itineraries (yet) for this city.
+                </p>
               </div>
             ) : (
-              <>
-                <h2 className="text-4xl font-bold text-center text-indigo-600 mb-4 mt-24">
-                  Itineraries
-                </h2>
-                <span
-                  onClick={() => setShow(!show)}
-                  className="shadow bg-purple-500 hover:bg-purple-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-4 rounded cursor-pointer w-[200px] text-center"
-                >
-                  {show ? <p>Hide &uarr;</p> : <p>View &darr;</p>}
-                </span>
-                {show &&
-                  itineraries.map((each) => (
-                    <CardItinerary
-                      key={each._id}
-                      src={each.photo}
-                      alt={each.name}
-                      text={each.name}
-                      user={each.city_id.admin_id}
-                      tags={each.tags}
-                      duration={each.duration}
-                      price={each.price}
-                      itineraryId={each._id}
-                    />
-                  ))}
-              </>
+              <div className="w-full flex flex-col items-center">
+                {itineraries.map((each) => (
+                  <CardItinerary
+                    key={each._id}
+                    src={each.photo}
+                    alt={each.name}
+                    text={each.name}
+                    user={each.city_id?.admin_id}
+                    tags={each.tags}
+                    duration={each.duration}
+                    price={each.price}
+                    itineraryId={each._id}
+                  />
+                ))}
+              </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>

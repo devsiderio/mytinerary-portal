@@ -1,11 +1,13 @@
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
-import Home from "./pages/Home";
-import SignIn from "./pages/SignIn";
-import SignUp from "./pages/SignUp";
-import Cities from "./pages/Cities";
-import CityDetail from "./pages/CityDetail";
 import MainLayout from "./layouts/MainLayout";
-import NotFound from "./pages/NotFound";
+
+const Home = lazy(() => import("./pages/Home"));
+const SignIn = lazy(() => import("./pages/SignIn"));
+const SignUp = lazy(() => import("./pages/SignUp"));
+const Cities = lazy(() => import("./pages/Cities"));
+const CityDetail = lazy(() => import("./pages/CityDetail"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const router = createBrowserRouter([
   {
