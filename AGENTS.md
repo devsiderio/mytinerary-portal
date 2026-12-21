@@ -5,19 +5,24 @@ Guía para agentes y colaboradores que trabajen en este repositorio. Leer tambi�
 ## Comandos
 
 - `npm run dev`: servidor de desarrollo (requiere `.env` con `VITE_URL_BACK`).
-- `npm run lint`: ESLint 10 con configuración plana; debe quedar en 0 errores y 0 avisos.
-- `npm test`: Vitest (pruebas unitarias).
-- `npm run build`: build de producción en `dist/`.
-- Antes de cerrar un cambio: lint, tests y build en verde.
+- `npm run typecheck`: `tsc --noEmit` (obligatorio antes de cerrar).
+- `npm run lint`: ESLint 10 + typescript-eslint; debe quedar en 0 errores y 0 avisos.
+- `npm test`: Vitest (unitarias y componentes con jsdom).
+- `npm run build`: `tsc --noEmit && vite build`; Vite por sí solo no chequea tipos.
+- Antes de cerrar un cambio: typecheck, lint, tests y build en verde.
 
 ## Reglas del proyecto
 
-- React 19 + Vite 8 + Tailwind 4 + Redux Toolkit 2 + React Router 7; JavaScript sin TypeScript, ESM.
+- TypeScript 6.0.3 estricto con React 19 + Vite 8 + Tailwind 4 + Redux Toolkit 2 + React Router 7; ESM y sin archivos `.js`/`.jsx` en `src/`.
+- Usar `import type` para tipos (por `verbatimModuleSyntax`), `useAppDispatch`/`useAppSelector` de `store/hooks.ts` y los tipos de `src/types/`.
+- No usar `any`, `@ts-ignore` ni desactivar `strict`. `tsconfig.json` no es `nodenext`; los imports no llevan extensión.
+- `eslint.config.js` queda en JS (no convertir a TS). `typescript-eslint` se usa con reglas recomendadas sin chequeo type-aware.
 - Los textos de la interfaz están en inglés; comentarios y documentación en español.
 - Accesibilidad WCAG 2.2 AA como requisito: controles interactivos como `button`/`a` (nunca `span`/`svg` con `onClick`), etiquetas asociadas, foco visible, contraste suficiente y `aria-expanded`/`aria-controls` en paneles desplegables.
 - No agregar dependencias pesadas de UI si se resuelve con HTML/React; si se agrega una dependencia, justificar licencia libre, tamaño y mantenimiento.
-- Las rutas nuevas van como lazy en `src/router.jsx`; el layout y el `Suspense` ya están en `MainLayout`.
-- Las acciones async van en `src/store/actions` con `createAsyncThunk`; los reducers no deben mutar el estado por fuera de la API de Redux Toolkit.
-- Nunca exponer tokens o datos sensibles en logs; los errores de red se manejan en la acción o el componente, sin `console.log`.
+- Las rutas nuevas van como lazy en `src/router.tsx`; el layout y el `Suspense` ya están en `MainLayout`.
+- Las acciones async van en `src/store/actions` con `createAsyncThunk`; los componentes usan `.unwrap()` y manejan el error explícitamente.
+- Nunca exponer tokens o datos sensibles en logs; no usar `console.log`.
+- Pruebas de componentes: `// @vitest-environment jsdom`, `@testing-library/jest-dom/vitest`, mockear `axios` y usar `renderWithProviders` de `src/test-utils.tsx`.
 - Si se cambia una decisión o un comportamiento visible, actualizar `README.md` y `DECISIONES.md`.
 - No crear commits, push ni deploy sin pedido explícito del usuario.

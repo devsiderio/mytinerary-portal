@@ -8,12 +8,13 @@ Aplicación web para descubrir ciudades e itinerarios de viaje compartidos por p
 
 ## Tecnologías
 
-- React 19 + Vite 8
+- TypeScript 6.0.3 estricto + React 19 + Vite 8
 - React Router 7 con rutas lazy (cada página se descarga cuando se visita)
-- Redux Toolkit 2 + React Redux 9
+- Redux Toolkit 2 + React Redux 9 con store y hooks tipados (`RootState`, `AppDispatch`)
 - Tailwind CSS 4 mediante `@tailwindcss/vite`
 - Axios 1
-- ESLint 10 con configuración plana y Vitest 5 para pruebas
+- ESLint 10 + `typescript-eslint` con configuración plana
+- Vitest 5 + Testing Library + jsdom para pruebas de componentes
 
 Todas las dependencias son de software libre con licencias permisivas (MIT y similares).
 
@@ -34,8 +35,8 @@ Objetivo: WCAG 2.2 AA.
 - Botones reales para carrusel, menú móvil y paneles desplegables, con `aria-expanded`, `aria-controls` y cierre con Escape.
 - Foco visible en enlaces y botones; se respeta `prefers-reduced-motion` en el botón "Back to Top".
 - Contraste reforzado con fondos semitransparentes oscuros o claros según el caso.
-- Escaneo con axe-core (WCAG 2.0/2.1/2.2 A y AA) en inicio, ciudades, detalle con itinerarios y actividades abiertos, menú móvil, login, registro y 404: **0 violaciones**.
-- Bundle de producción: JS principal 404,26 kB (131,48 kB gzip) + chunks por ruta de 0,65 a 7,82 kB; CSS 37,57 kB (8,74 kB gzip). Build en ~0,17 s. Se quitó SweetAlert2 para aligerar y mejorar la accesibilidad.
+- Escaneo con axe-core (WCAG 2.0/2.1/2.2 A y AA) en las 10 vistas principales: **0 violaciones**.
+- Bundle de producción: JS principal 404,69 kB (131,69 kB gzip) + chunks por ruta de 0,65 a 7,96 kB; CSS 37,57 kB (8,74 kB gzip). Build en ~0,22 s.
 
 ## Puesta en marcha
 
@@ -61,10 +62,11 @@ npm run dev
 | Comando | Qué hace |
 |---------|----------|
 | `npm run dev` | Servidor de desarrollo de Vite |
-| `npm run build` | Build de producción en `dist/` |
+| `npm run typecheck` | Chequeo de tipos con `tsc --noEmit` |
+| `npm run build` | Typecheck + build de producción en `dist/` |
 | `npm run preview` | Sirve el build de producción |
 | `npm run lint` | ESLint con 0 avisos permitidos |
-| `npm test` | Pruebas unitarias con Vitest |
+| `npm test` | Pruebas con Vitest |
 
 ## Pruebas
 
@@ -72,27 +74,34 @@ npm run dev
 npm test
 ```
 
-Son 18 pruebas unitarias: formateo de duración y precio, y transiciones de los reducers de ciudades y usuarios (carga, carrusel, sesión y cierre de sesión). No cubren renderizado de componentes ni un flujo completo en navegador.
+Son 27 pruebas en 7 archivos:
+
+- `src/lib/format.test.ts`: formateo de duración y precio.
+- `src/store/reducers/*.test.ts`: transiciones de los reducers de ciudades y usuarios.
+- `src/components/Carousel.test.tsx`, `NavBar.test.tsx`: navegación del carrusel y menú móvil accesible (Testing Library + jsdom).
+- `src/pages/SignIn.test.tsx`, `SignUp.test.tsx`: validación de campos, envío, mensajes de error, navegación con mensaje de éxito y fallback de países con `axios` mockeado.
 
 ## Estructura
 
 ```
 index.html                    HTML base (meta description, manifest, tema)
 vercel.json                   rewrite de SPA para rutas directas
+tsconfig.json                 TypeScript estricto (noEmit)
 src/
-  main.jsx, App.jsx           arranque de React, Redux y restauración de sesión
-  router.jsx                  rutas lazy con React Router
-  layouts/MainLayout.jsx      skip link, header, main con Suspense y footer
-  pages/                      Home, Cities, CityDetail, SignIn, SignUp, NotFound
-  components/                 NavBar, Carousel, Cards, Activity, Footer, etc.
-  store/                      actions y reducers de Redux Toolkit
-  lib/format.js               helpers de formato de duración y precio
-  lib/*.test.js, store/**/*.test.js   pruebas de Vitest
+  main.tsx, App.tsx           arranque de React, Redux y restauración de sesión
+  router.tsx                  rutas lazy con React Router
+  layouts/MainLayout.tsx      skip link, header, main con Suspense y footer
+  pages/                      Home, Cities, CityDetail, SignIn, SignUp, NotFound (+ tests)
+  components/                 NavBar, Carousel, Cards, Activity, Footer, etc. (+ tests)
+  store/                      store, hooks tipados, actions y reducers
+  types/api.ts, ui.ts         tipos de la API y de opciones de navegación
+  lib/format.ts               helpers de formato de duración y precio
+  test-utils.tsx              render con Redux + Router y store de prueba
 ```
 
 ## Deploy en Vercel
 
-- Build: `npm run build`, salida `dist/`.
+- Build: `npm run build` (incluye `tsc --noEmit`), salida `dist/`.
 - Variable de entorno `VITE_URL_BACK` apuntando a la API deployada (con `/api/` final).
 - `vercel.json` reescribe cualquier ruta a `/index.html` para que `/cities`, `/signin` o `/city/:id` funcionen al recargar o abrir el enlace directo.
 
