@@ -1,4 +1,3 @@
-import { Link as Anchor } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import CardItinerary from "../components/CardItinerary";
@@ -15,10 +14,13 @@ export default function CardCityDetail({ photo, country, city, descr, id }) {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    setLoadingCityInfo(true);
+    let active = true;
     dispatch(read_itineraries_from_city({ city_id: id })).then(() => {
-      setLoadingCityInfo(false);
+      if (active) setLoadingCityInfo(false);
     });
+    return () => {
+      active = false;
+    };
   }, [id, dispatch]);
   // console.log(itineraries);
   return (

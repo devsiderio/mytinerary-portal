@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import CardCity from "../components/CardCity";
 import { useSelector, useDispatch } from "react-redux";
 import city_actions from "../store/actions/cities";
-const { read_cities, setLoading } = city_actions;
+const { read_cities } = city_actions;
 
 export default function Cities() {
   const cities = useSelector((store) => store.cities.cities);
@@ -12,12 +12,9 @@ export default function Cities() {
   const text = useRef();
 
   useEffect(() => {
-    dispatch(setLoading(true));
     dispatch(read_cities({ text: text.current?.value }));
-  }, [reEffect]);
+  }, [reEffect, dispatch]);
   function handleFilter() {
-    dispatch(setLoading(true));
-    console.log(text.current?.value);
     setReEffect(!reEffect);
   }
 
