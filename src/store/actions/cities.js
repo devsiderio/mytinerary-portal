@@ -12,34 +12,18 @@ const read_carousel = createAsyncThunk("read_carousel", async () => {
   }
 });
 
-const read_cities = createAsyncThunk(
-  "read_cities",
-  async (obj, { dispatch }) => {
-    try {
-      const searchText = obj.text.trim();
-      dispatch(setLoading(true));
+const read_cities = createAsyncThunk("read_cities", async (obj) => {
+  try {
+    const searchText = obj.text.trim();
 
-      let data = await axios(apiUrl + "cities?city=" + searchText);
-      dispatch(setLoading(false));
+    let data = await axios(apiUrl + "cities?city=" + searchText);
 
-      return { cities: data.data.response };
-    } catch (error) {
-      console.log(error);
-      if (error.response && error.response.status === 404) {
-        return { cities: [] };
-      } else {
-        return { cities: [] };
-      }
-    }
+    return { cities: data.data.response };
+  } catch (error) {
+    console.log(error);
+    return { cities: [] };
   }
-);
-
-const setLoading = (loading) => {
-  return {
-    type: "set_loading",
-    payload: loading,
-  };
-};
+});
 
 const read_city = createAsyncThunk("read_city", async (obj) => {
   try {
@@ -55,6 +39,5 @@ const city_actions = {
   read_carousel,
   read_cities,
   read_city,
-  setLoading,
 };
 export default city_actions;

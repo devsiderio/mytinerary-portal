@@ -1,5 +1,5 @@
 import { Link as Anchor } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import Carousel from "../components/Carousel";
 import { useSelector, useDispatch } from "react-redux";
 import city_actions from "../store/actions/cities";
@@ -13,7 +13,7 @@ export default function Home() {
     if (carousel.length === 0) {
       dispatch(read_carousel());
     }
-  }, []);
+  }, [dispatch, carousel.length]);
 
   return (
     <div className="bg-home">

@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import { Link as Anchor, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import user_actions from "../store/actions/users";
 import Swal from "sweetalert2";
 const { signin } = user_actions;
@@ -37,9 +37,6 @@ export default function SignIn() {
             });
             navigate("/");
           } else if (res.payload.messages.length > 0) {
-            let html = res.payload.messages
-              .map((each) => `<p>${each}</p>`)
-              .join("");
             Swal.fire({
               title: "Something went wrong!",
               icon: "error",

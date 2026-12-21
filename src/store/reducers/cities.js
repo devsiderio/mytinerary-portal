@@ -1,6 +1,6 @@
 import { createReducer } from "@reduxjs/toolkit";
 import city_actions from "../actions/cities";
-const { read_carousel, read_cities, read_city, setLoading } = city_actions;
+const { read_carousel, read_cities, read_city } = city_actions;
 
 const initial_state = {
   carousel: [],
@@ -30,13 +30,6 @@ const city_reducer = createReducer(initial_state, (builder) =>
       let new_state = {
         ...state,
         loading: true,
-      };
-      return new_state;
-    })
-    .addCase(setLoading, (state, action) => {
-      let new_state = {
-        ...state,
-        loading: action.payload,
       };
       return new_state;
     })

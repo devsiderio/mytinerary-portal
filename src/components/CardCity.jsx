@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link as Anchor } from "react-router-dom";
 
 function CardCity({ src, alt, text, id }) {

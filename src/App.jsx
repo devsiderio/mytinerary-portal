@@ -12,7 +12,7 @@ function App() {
     if (token) {
       dispatch(signin_token());
     }
-  }, []);
+  }, [dispatch]);
   return <RouterProvider router={router} />;
 }
 
